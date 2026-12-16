@@ -3,60 +3,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ก๋วยเตี๋ยวเรือตลาดน้ำอโยธยา</title>
+<title>ตลาดน้ำอโยธยา</title>
 <style>
- body{margin:0;font-family:sans-serif;background:#7ec8e3;text-align:center;user-select:none}
- h1{margin:10px;font-size:22px}
- #money{font-size:28px;font-weight:bold;color:#7a1f1f}
- #boat{font-size:90px;margin:10px;transition:transform .1s}
- #boat:active{transform:scale(1.15)}
- button{font-size:18px;margin:6px;padding:12px 16px;border:0;border-radius:12px;background:#ffd166;cursor:pointer}
- button:disabled{opacity:.5}
- #water{background:#2a7fb8;color:#fff;padding:8px;margin-top:10px}
+ body{margin:0;font-family:sans-serif;background:#222;text-align:center;user-select:none;-webkit-user-select:none;overflow-x:hidden}
+ #top{position:fixed;top:0;left:0;right:0;z-index:5;background:#7a1f1fdd;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+ #money{font-size:22px;font-weight:bold;color:#ffe08a}
+ #scene{position:relative;height:100vh;min-height:520px;overflow:hidden;transition:background 2s}
+ #sun{position:absolute;top:60px;transition:left 1s}
+ #hill{position:absolute;left:0;right:0;top:20%;display:flex;justify-content:space-around;align-items:flex-end}
+ #bank{position:absolute;left:0;right:0;top:36%;height:30%;background:linear-gradient(#7a5530,#8b6a3d);border-bottom:6px solid #4a331a}
+ #awnings{position:absolute;left:0;right:0;top:-34px;display:flex;justify-content:space-around}
+ #custs{position:absolute;left:0;right:0;top:14px;display:flex;justify-content:space-around}
+ .slot{width:19%;min-height:100px}
+ .cust{background:#fffbe8;border-radius:14px;padding:4px 2px;box-shadow:0 3px 5px #0005;cursor:pointer}
+ .bar{height:6px;background:#ddd;border-radius:3px;margin:3px 4px;overflow:hidden}
+ .bar div{height:100%;background:#e63946}
+ #river{position:absolute;left:0;right:0;top:66%;bottom:0;background:linear-gradient(#3aa8d8,#1b6ea0);overflow:hidden}
+ .wave{position:absolute;left:-50%;width:200%;animation:drift 12s linear infinite}
+ @keyframes drift{from{transform:translateX(-10%)}to{transform:translateX(10%)}}
+ .far{position:absolute;animation:float 20s linear infinite}
+ @keyframes float{from{left:-20%}to{left:110%}}
+ #boat{position:absolute;left:50%;top:14%;transform:translateX(-50%);animation:bob 2s ease-in-out infinite}
+ @keyframes bob{0%,100%{margin-top:0}50%{margin-top:8px}}
+ #shown{position:absolute;left:0;right:0;top:1%;display:flex;justify-content:center;gap:10px}
+ #msg{position:absolute;left:0;right:0;bottom:90px;color:#fff;font-weight:bold;font-size:20px;text-shadow:0 1px 3px #000}
+ #bottom{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#5a3a1a;padding:8px;display:flex;justify-content:center;gap:12px}
+ #bottom button{font-size:17px;padding:12px 22px;border:0;border-radius:14px;background:#ffd166;font-weight:bold}
+ #sheet,#settings{position:fixed;left:0;right:0;bottom:64px;max-height:60vh;overflow:auto;background:#fff3d6;z-index:6;border-radius:18px 18px 0 0;padding:10px;display:none;box-shadow:0 -4px 10px #0006}
+ h3{margin:8px 0 4px;color:#7a1f1f}
+ #sheet button,#settings button{font-size:15px;margin:4px;padding:8px 12px;border:0;border-radius:12px;background:#ffd166;width:92%;max-width:420px;display:flex;align-items:center;justify-content:center;gap:8px}
+ #sheet button:disabled{opacity:.45}
 </style>
 </head>
 <body>
-<h1>🍜 ก๋วยเตี๋ยวเรือตลาดน้ำอโยธยา</h1>
-<div id="money">0 บาท</div>
-<div>ขายได้ครั้งละ <span id="per">1</span> บาท | ลูกมือขายเอง <span id="auto">0</span> บาท/วินาที</div>
-<div id="boat">🛶</div>
-<div>แตะเรือเพื่อขายก๋วยเตี๋ยว!</div>
-<div>
- <button id="b1" onclick="buy(1)"></button>
- <button id="b2" onclick="buy(2)"></button>
- <button id="b3" onclick="buy(3)"></button>
+<div id="top"><span>ตลาดน้ำอโยธยา</span><span id="clock"></span><span id="money">0 บาท</span></div>
+<div id="scene">
+ <div id="sun"></div>
+ <div id="hill"></div>
+ <div id="bank"><div id="awnings"></div><div id="custs"></div></div>
+ <div id="river">
+  <div id="waves"></div>
+  <div class="far" id="far1" style="top:68%"></div>
+  <div class="far" id="far2" style="top:80%;animation-delay:-10s;animation-duration:28s"></div>
+  <div id="shown"></div>
+  <div id="boat"></div>
+  <div id="msg"></div>
+ </div>
 </div>
-<div id="water">ลูกค้าวันนี้: <span id="cust">0</span> ชาม</div>
+<div id="sheet"></div>
+<div id="settings">
+ <h3>ตั้งค่า</h3>
+ <button id="musicBtn" onpointerdown="toggleMusic()"></button>
+ <div id="stat" style="color:#555;margin:8px"></div>
+</div>
+<div id="bottom">
+ <button onpointerdown="openPanel('sheet')">อัปเกรด</button>
+ <button onpointerdown="openPanel('settings')">ตั้งค่า</button>
+</div>
 <script>
-let s=JSON.parse(localStorage.getItem('aytSave')||'null')||{money:0,per:1,auto:0,cust:0,lv:[0,0,0]};
-const items=[
- {name:'หม้อใหญ่ขึ้น',base:20,per:1},
- {name:'จ้างลูกมือ',base:50,auto:1},
- {name:'เรือลำใหญ่',base:200,per:5}
+/* ===== ภาพวาด (SVG) ===== */
+function boatSVG(w){return '<svg width="'+w+'" viewBox="0 0 200 100"><path d="M5 58 L195 58 Q182 92 140 94 L60 94 Q18 92 5 58Z" fill="#a0561f" stroke="#5c2e0e" stroke-width="3"/><path d="M14 66 L186 66" stroke="#5c2e0e" stroke-width="2"/><line x1="46" y1="34" x2="46" y2="58" stroke="#5c2e0e" stroke-width="4"/><line x1="154" y1="34" x2="154" y2="58" stroke="#5c2e0e" stroke-width="4"/><path d="M32 36 Q100 -4 168 36Z" fill="#e63946"/><path d="M62 20 Q75 36 75 36 L88 36 Q84 14 80 12Z" fill="#fff"/><path d="M112 12 Q116 14 120 36 L134 36 Q132 20 126 18Z" fill="#fff"/><rect x="62" y="44" width="76" height="14" rx="3" fill="#d9a066" stroke="#8a5a2b" stroke-width="2"/><path d="M80 44 Q100 62 120 44Z" fill="#fff" stroke="#999" stroke-width="2"/><path d="M92 40 q-4-6 0-10 M104 40 q-4-6 0-10" stroke="#ffffffaa" stroke-width="2" fill="none"/></svg>';}
+function palmSVG(){return '<svg width="60" viewBox="0 0 60 110"><path d="M32 108 Q36 70 28 36" stroke="#7a5230" stroke-width="6" fill="none"/><path d="M28 36 Q8 22 2 36 Q16 26 28 36Z" fill="#2e8b3a"/><path d="M28 36 Q48 20 58 34 Q42 26 28 36Z" fill="#2e8b3a"/><path d="M28 36 Q16 8 6 10 Q20 14 28 36Z" fill="#3aa14a"/><path d="M28 36 Q40 6 54 8 Q38 14 28 36Z" fill="#3aa14a"/><circle cx="28" cy="40" r="4" fill="#6b4a1f"/><circle cx="34" cy="41" r="4" fill="#6b4a1f"/></svg>';}
+function bushSVG(){return '<svg width="60" viewBox="0 0 60 40"><circle cx="16" cy="26" r="14" fill="#2e8b3a"/><circle cx="32" cy="20" r="16" fill="#3aa14a"/><circle cx="46" cy="27" r="13" fill="#2e8b3a"/></svg>';}
+function watSVG(){return '<svg width="120" viewBox="0 0 120 130"><rect x="10" y="108" width="100" height="20" fill="#d8c8a0" stroke="#8a7a50" stroke-width="2"/><rect x="26" y="88" width="68" height="20" fill="#e6d8b0" stroke="#8a7a50" stroke-width="2"/><path d="M36 88 L84 88 L76 64 L44 64Z" fill="#efe2bd" stroke="#8a7a50" stroke-width="2"/><path d="M46 64 L74 64 L68 44 L52 44Z" fill="#f3e8c8" stroke="#8a7a50" stroke-width="2"/><path d="M52 44 L68 44 L62 26 L58 26Z" fill="#f6edd0" stroke="#8a7a50" stroke-width="2"/><path d="M60 4 L62 26 L58 26Z" fill="#e0b030" stroke="#a07810" stroke-width="1.5"/><rect x="52" y="96" width="16" height="12" fill="#7a4a22"/></svg>';}
+function stallSVG(c){return '<svg width="56" viewBox="0 0 56 40"><path d="M2 20 Q28 -6 54 20Z" fill="'+c+'"/><path d="M10 14 L18 20 L22 20 L16 8Z M30 6 L34 20 L40 20 L36 6Z" fill="#fff"/><rect x="6" y="20" width="3" height="18" fill="#5c2e0e"/><rect x="47" y="20" width="3" height="18" fill="#5c2e0e"/></svg>';}
+function sunSVG(){return '<svg width="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffe08a" opacity=".45"/><circle cx="32" cy="32" r="18" fill="#ffc928"/></svg>';}
+function setSVG(){return '<svg width="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ff7a3c" opacity=".4"/><circle cx="32" cy="32" r="18" fill="#ff8a3c"/></svg>';}
+function moonSVG(){return '<svg width="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="20" fill="#f5f2d0"/><circle cx="37" cy="23" r="18" fill="#1b2a5a"/></svg>';}
+function waveSVG(){return '<svg width="100%" height="20" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 T250 10 T300 10 T350 10 T400 10" stroke="#ffffff99" fill="none" stroke-width="2.5"/></svg>';}
+var skins=['#f1c27d','#e0ac69','#c68642','#8d5524'];
+var shirts=['#e63946','#2a9d8f','#f4a261','#6a4c93','#1d6fa5','#e9c46a'];
+function personSVG(k){return '<svg width="44" viewBox="0 0 40 50"><rect x="9" y="21" width="22" height="26" rx="8" fill="'+shirts[k%6]+'"/><circle cx="20" cy="12" r="8" fill="'+skins[k%4]+'"/><path d="M11 11 Q20 -1 29 11Q20 6 11 11Z" fill="#2b1b10"/><circle cx="17" cy="13" r="1.2" fill="#222"/><circle cx="23" cy="13" r="1.2" fill="#222"/></svg>';}
+function icon(i,z){z=z||30;
+ if(i===0)return '<svg width="'+z+'" viewBox="0 0 40 40"><path d="M4 18 Q20 42 36 18Z" fill="#fff" stroke="#c0392b" stroke-width="2.5"/><path d="M9 18 q3-7 6 0 t6 0 t6 0" stroke="#e8b84a" stroke-width="3" fill="none"/><circle cx="16" cy="15" r="2.2" fill="#2e9e44"/><circle cx="25" cy="15" r="2.2" fill="#2e9e44"/><path d="M14 6 q-3-4 0-6 M22 6 q-3-4 0-6" stroke="#aaa" stroke-width="1.5" fill="none"/></svg>';
+ if(i===1)return '<svg width="'+z+'" viewBox="0 0 40 40"><line x1="3" y1="36" x2="37" y2="6" stroke="#c9a15a" stroke-width="2.5"/><ellipse cx="12" cy="28" rx="6" ry="4" fill="#7a3b12" transform="rotate(-41 12 28)"/><ellipse cx="20" cy="21" rx="6" ry="4" fill="#8a4a1a" transform="rotate(-41 20 21)"/><ellipse cx="28" cy="14" rx="6" ry="4" fill="#7a3b12" transform="rotate(-41 28 14)"/></svg>';
+ return '<svg width="'+z+'" viewBox="0 0 40 40"><rect x="3" y="22" width="34" height="13" rx="5" fill="#555"/><circle cx="12" cy="21" r="7" fill="#f6e3a1"/><circle cx="28" cy="21" r="7" fill="#f6e3a1"/><circle cx="12" cy="19" r="3" fill="#fff"/><circle cx="28" cy="19" r="3" fill="#fff"/></svg>';}
+function buildScene(){
+ document.getElementById('hill').innerHTML=palmSVG()+watSVG()+bushSVG()+palmSVG();
+ var aw='';var cols=['#e63946','#2a9d8f','#f4a261','#6a4c93','#e63946'];
+ for(var i=0;i<5;i++)aw+=stallSVG(cols[i]);
+ document.getElementById('awnings').innerHTML=aw;
+ var w='';for(var j=0;j<3;j++)w+='<div class="wave" style="top:'+(8+j*30)+'%;animation-duration:'+(10+j*4)+'s">'+waveSVG()+'</div>';
+ document.getElementById('waves').innerHTML=w;
+ document.getElementById('far1').innerHTML=boatSVG(70);
+ document.getElementById('far2').innerHTML=boatSVG(55);
+ document.getElementById('boat').innerHTML=boatSVG(200);
+}
+/* ===== ข้อมูลเกม ===== */
+var menus=[
+ {n:'ก๋วยเตี๋ยว',p:10,u:0},
+ {n:'หมูสะเต๊ะ',p:25,u:100},
+ {n:'ขนมครก',p:60,u:400}
 ];
-function cost(i){return Math.floor(items[i].base*Math.pow(1.5,s.lv[i]));}
+var ups=[
+ {k:'rate',n:'ป้ายร้านสวย ลูกค้ามาเร็วขึ้น',base:30},
+ {k:'pat',n:'ที่นั่งสบาย ลูกค้ารอนานขึ้น',base:40},
+ {k:'help',n:'จ้างลูกมือเสิร์ฟอัตโนมัติ',base:80},
+ {k:'price',n:'เครื่องปรุงพรีเมียม ราคาขายเพิ่ม',base:60}
+];
+var s=JSON.parse(localStorage.getItem('aytSave4')||'null')||{money:0,un:[1,0,0],lv:{rate:0,pat:0,help:0,price:0},served:0,music:true};
+var custs=[];var nextId=1;var lastSpawn=0;var lastHelp=0;var openId='';
+function cost(u){return Math.floor(u.base*Math.pow(1.6,s.lv[u.k]));}
+function mult(){return 1+s.lv.price*0.25;}
+function patience(){return 8000+s.lv.pat*1500;}
+function spawnGap(){return Math.max(700,3000-s.lv.rate*250);}
+function helpGap(){return Math.max(1000,5000-s.lv.help*400);}
+function say(t){document.getElementById('msg').textContent=t;}
+function save(){localStorage.setItem('aytSave4',JSON.stringify(s));}
+/* ===== เพลง ===== */
+var AC=null,mTimer=null;
+function startMusic(){
+ if(!s.music||mTimer)return;
+ if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();}
+ if(AC.state==='suspended')AC.resume();
+ var notes=[262,294,330,392,440,524,588];var i=2;
+ mTimer=setInterval(function(){
+  i+=[-1,0,1,1,-2,2][Math.floor(Math.random()*6)];
+  i=Math.max(0,Math.min(notes.length-1,i));
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type='triangle';o.frequency.value=notes[i];
+  g.gain.setValueAtTime(0.0001,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.08,AC.currentTime+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.5);
+  o.connect(g);g.connect(AC.destination);
+  o.start();o.stop(AC.currentTime+0.55);
+ },450);
+}
+function stopMusic(){clearInterval(mTimer);mTimer=null;}
+function toggleMusic(){s.music=!s.music;if(s.music)startMusic();else stopMusic();save();drawSettings();}
+document.addEventListener('pointerdown',function(){startMusic();},{once:true});
+/* ===== แผงเมนู ===== */
+function openPanel(id){
+ var other=id==='sheet'?'settings':'sheet';
+ document.getElementById(other).style.display='none';
+ var el=document.getElementById(id);
+ if(openId===id){el.style.display='none';openId='';return;}
+ el.style.display='block';openId=id;
+ drawSheet();drawSettings();
+}
+function drawSettings(){
+ document.getElementById('musicBtn').textContent=s.music?'เพลง: เปิดอยู่ (กดเพื่อปิด)':'เพลง: ปิดอยู่ (กดเพื่อเปิด)';
+ document.getElementById('stat').textContent='เสิร์ฟแล้ว '+s.served+' จาน';
+}
+function drawSheet(){
+ if(openId!=='sheet')return;
+ var h='<h3>เมนูใหม่</h3>';
+ for(var j=0;j<3;j++){
+  if(s.un[j]){h+='<button disabled>'+icon(j,26)+menus[j].n+' จานละ '+menus[j].p+' บาท (ปลดล็อกแล้ว)</button>';}
+  else{h+='<button '+(s.money<menus[j].u?'disabled':'')+' onpointerdown="unlock('+j+')">'+icon(j,26)+'ปลดล็อก '+menus[j].n+' ('+menus[j].u+' บาท)</button>';}
+ }
+ h+='<h3>อัปเกรดร้าน</h3>';
+ ups.forEach(function(u){
+  h+='<button '+(s.money<cost(u)?'disabled':'')+' onpointerdown="buy(\''+u.k+'\')">'+u.n+' ('+cost(u)+' บาท) ระดับ '+s.lv[u.k]+'</button>';
+ });
+ document.getElementById('sheet').innerHTML=h;
+}
+/* ===== เกม ===== */
+function spawn(){
+ if(custs.length>=5)return;
+ var used=custs.map(function(c){return c.slot;});
+ var free=[0,1,2,3,4].filter(function(i){return used.indexOf(i)<0;});
+ var open=[];
+ for(var i=0;i<3;i++){if(s.un[i])open.push(i);}
+ custs.push({id:nextId++,slot:free[Math.floor(Math.random()*free.length)],face:Math.floor(Math.random()*24),order:open[Math.floor(Math.random()*open.length)],born:Date.now()});
+}
+function serve(id){
+ var idx=custs.findIndex(function(c){return c.id===id;});
+ if(idx<0)return;
+ var c=custs[idx];
+ var gain=Math.round(menus[c.order].p*mult());
+ s.money+=gain;s.served++;
+ custs.splice(idx,1);
+ say('+'+gain+' บาท');
+ save();draw();
+}
+function unlock(i){if(s.un[i]||s.money<menus[i].u)return;s.money-=menus[i].u;s.un[i]=1;save();draw();}
+function buy(k){
+ var u=ups.filter(function(x){return x.k===k;})[0];
+ var c=cost(u);
+ if(s.money<c)return;
+ s.money-=c;s.lv[k]++;save();draw();
+}
+/* ท้องฟ้า: หนึ่งวันยาว 2 นาที */
+function sky(){
+ var t=(Date.now()/1000%120)/120;
+ var hr=(6+t*24)%24;
+ var bg,svg,name;
+ if(hr>=6&&hr<17){bg='linear-gradient(#7fd0ff,#e8f7ff)';svg=sunSVG();name='กลางวัน';}
+ else if(hr>=17&&hr<19){bg='linear-gradient(#ff8a5c,#ffd59a)';svg=setSVG();name='เย็น';}
+ else{bg='linear-gradient(#141f4a,#3a4a8a)';svg=moonSVG();name='กลางคืน';}
+ document.getElementById('scene').style.background=bg;
+ var sun=document.getElementById('sun');
+ if(sun.dataset.k!==name){sun.innerHTML=svg;sun.dataset.k=name;}
+ sun.style.left=(5+(hr%12)/12*80)+'%';
+ var hh=Math.floor(hr),mm=Math.floor((hr-hh)*60);
+ document.getElementById('clock').textContent=name+' '+(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+}
 function draw(){
  document.getElementById('money').textContent=Math.floor(s.money)+' บาท';
- document.getElementById('per').textContent=s.per;
- document.getElementById('auto').textContent=s.auto;
- document.getElementById('cust').textContent=s.cust;
- items.forEach((it,i)=>{
-  const b=document.getElementById('b'+(i+1));
-  b.textContent=it.name+' ('+cost(i)+' บาท) ระดับ '+s.lv[i];
-  b.disabled=s.money<cost(i);
- });
- localStorage.setItem('aytSave',JSON.stringify(s));
+ var now=Date.now();
+ var html='';
+ for(var sl=0;sl<5;sl++){
+  var c=custs.filter(function(x){return x.slot===sl;})[0];
+  if(c){
+   var left=Math.max(0,100-(now-c.born)/patience()*100);
+   html+='<div class="slot"><div class="cust" onpointerdown="serve('+c.id+')">'+personSVG(c.face)+'<div>'+icon(c.order,26)+'</div><div class="bar"><div style="width:'+left+'%"></div></div></div></div>';
+  }else{html+='<div class="slot"></div>';}
+ }
+ document.getElementById('custs').innerHTML=html;
+ var ms='';
+ for(var i=0;i<3;i++){if(s.un[i])ms+=icon(i,34);}
+ document.getElementById('shown').innerHTML=ms;
+ sky();drawSheet();drawSettings();
 }
-document.getElementById('boat').onclick=function(){s.money+=s.per;s.cust++;draw();};
-function buy(n){
- const i=n-1;const c=cost(i);
- if(s.money<c)return;
- s.money-=c;s.lv[i]++;
- if(items[i].per)s.per+=items[i].per;
- if(items[i].auto)s.auto+=items[i].auto;
+buildScene();
+setInterval(function(){
+ var now=Date.now();
+ custs=custs.filter(function(c){return now-c.born<patience();});
+ if(now-lastSpawn>spawnGap()){lastSpawn=now;spawn();}
+ if(s.lv.help>0&&now-lastHelp>helpGap()&&custs.length>0){
+  lastHelp=now;
+  var oldest=custs.slice().sort(function(a,b){return a.born-b.born;})[0];
+  serve(oldest.id);
+ }
  draw();
-}
-setInterval(function(){s.money+=s.auto;draw();},1000);
+},300);
 draw();
 </script>
 </body>
